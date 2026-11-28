@@ -1,5 +1,6 @@
 import pytest
 from sqlalchemy import create_engine
+from sqlalchemy.engine import make_url
 from sqlalchemy.orm import Session
 
 from backend.app.core.config import settings
@@ -13,6 +14,9 @@ from backend.app.db.session import get_db
 
 @pytest.fixture
 def test_engine():
+    database_name = make_url(settings.test_database_url).database or ''
+    if not database_name.endswith('_test'):
+        raise RuntimeError('TEST_DATABASE_URL must point to a database ending in _test')
     engine = create_engine(settings.test_database_url)
 
     Base.metadata.create_all(engine)

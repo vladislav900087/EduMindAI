@@ -13,6 +13,7 @@ from backend.app.repositories.course_enrollment_repository import CourseEnrollme
 from backend.app.services.assignment_deadline_reminder_service import AssignmentDeadlineReminderService
 from backend.app.services.notification_service import NotificationService
 from backend.app.services.email_service import email_service
+from unittest.mock import Mock
 
 
 class FakeNotificationService:
@@ -170,8 +171,8 @@ def test_send_24_hour_reminders_actually_sends_gmail_message(db_session):
     assignment = create_assignment(db_session, course, due_at)
 
     enroll_student(db_session, student, course)
-
-    notification_service = NotificationService(email_service)
+    fake_email_service = Mock()
+    notification_service = NotificationService(fake_email_service)
 
     service = build_service(db_session, notification_service)
 

@@ -53,6 +53,8 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
+    ports:
+      - "8080:8000"
 
   celery-worker:
     build:
@@ -94,6 +96,43 @@ services:
       - "80:80"
     depends_on:
       backend:
+        condition: service_healthy
+  postgres-test:
+    image: postgres:16-alpine
+    profiles: [ "test" ]
+    environment:
+      POSTGRES_DB: edumind_test
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_password
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U test_user -d edumind_test" ]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  pytest:
+    profiles: [ "test" ]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      APP_NAME: EduMindAI Tests
+      APP_VERSION: "1.0"
+      APP_DESCRIPTION: Test environment
+      DATABASE_URL: postgresql+psycopg://test_user:test_password@postgres-test:5432/edumind_test
+      TEST_DATABASE_URL: postgresql+psycopg://test_user:test_password@postgres-test:5432/edumind_test
+      SECRET_KEY: test-only-secret-key-at-least-32-bytes
+      ALGORITHM: HS256
+      ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+      CELERY_BROKER_URL: redis://redis:6379/0
+      SMTP_USER: test@example.com
+      SMTP_PASSWORD: test-password
+      SMTP_FROM_EMAIL: test@example.com
+      ENVIRONMENT: development
+      PAYMENT_PROVIDER: mock
+    command: python -m pytest -q -x -p no:cacheprovider
+    depends_on:
+      postgres-test:
         condition: service_healthy
 
 volumes:
