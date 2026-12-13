@@ -32,5 +32,15 @@ EduMindAI is an online learning platform for teachers and students. Teachers cre
 
 ```bash
 docker compose up -d --build
+```
+
+## Testing
+```bash
+docker compose --profile test rm -f postgres-test
+
+docker compose --profile test run --rm pytest
+
+docker compose --profile test stop postgres-test
+```
 
 
